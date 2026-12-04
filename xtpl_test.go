@@ -1,12 +1,28 @@
 package xtpl
 
 import (
+	"embed"
 	"errors"
-	"io/fs"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/goldic/fsys"
 )
+
+//go:embed testdata
+var _testdata embed.FS
+
+var testFS = must(fsys.AddVolume(_testdata).Sub("testdata"))
+var testDir = testFS.Path()
+
+func testFile(name string) string {
+	return string(must(testFS.ReadFile(strings.TrimPrefix(name, "/"))))
+}
+
+func testHTMLFile(name string) string {
+	return trimHTML(testFile(name))
+}
 
 func require(t *testing.T, ok bool, message ...any) {
 	t.Helper()
@@ -44,8 +60,4 @@ func assertErrContains(t *testing.T, err error, expected string) {
 	if err == nil || !strings.Contains(err.Error(), expected) {
 		t.Fatalf("expected error containing %q, got %v", expected, err)
 	}
-}
-
-func mustReadFile(filesystem fs.FS, name string) string {
-	return string(must(fs.ReadFile(filesystem, name)))
 }

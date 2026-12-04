@@ -7,14 +7,13 @@ import (
 	"fmt"
 	htmltemplate "html/template"
 	"io"
-	"io/fs"
 	"math/rand"
 	"strings"
 	"testing"
 )
 
 func TestPugSecurityExample(t *testing.T) {
-	files := must(fs.Sub(testFS, "testdata/security"))
+	files := must(testFS.Sub("security"))
 
 	templates, err := ParseFS(files)
 	assertNoErr(t, err)
@@ -32,7 +31,7 @@ func TestPugSecurityExample(t *testing.T) {
 	}
 	var output bytes.Buffer
 	assertNoErr(t, templates.Execute(&output, data))
-	want := strings.TrimSpace(mustReadFile(files, "expected.golden"))
+	want := strings.TrimSpace(testFile("security/expected.golden"))
 	assertEqual(t, want, output.String())
 }
 
